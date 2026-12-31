@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selezione terre base</title>
+<meta name="claude:search" content="Selettore dei set di Magic: The Gathering che contengono terre base. Si combinano filtri per terra, contenuto, tipo e periodo su 214 set, si decide quali tenere o escludere, ogni set mostra il suo simbolo, si segue ogni illustrazione dall'originale alle ristampe e viceversa e si esporta la scelta in CSV. Dashboard chiara con barra laterale bianca, fondo grigio caldo e accenti neri e gialli. Una seconda sezione, Binder builder, simula la disposizione in raccoglitori da 4, 9 o 12 tasche per facciata, pagina per pagina. Checklist, collection tracker, binder planner, wishlist MTG.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="tabs"><nav aria-label="Sezioni"><a href="#selezione" id="ta">Selezione</a><a href="#binder-builder" id="tb">Binder builder</a></nav></div>
+<div class="app" id="va">
+<aside class="side" id="side" aria-label="Filtri">
+<div class="logo"><i><svg class="i" viewBox="0 0 20 20"><path d="M2 16l6-10 4 6 2-3 4 7z"/></svg></i>Terre base<button class="pill" id="more" aria-expanded="false">Filtri</button></div>
+<input id="q" type="search" placeholder="Cerca un set" aria-label="Cerca nome o codice">
+<button class="pill" id="reset" hidden>Azzera filtri</button>
+<details id="ds" open><summary>Stato<em id="ns" hidden></em><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary><div id="gs" role="group" aria-label="Stato"></div></details>
+<details id="dl" open><summary>Terra<em id="nl" hidden></em><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary><div id="gl" role="group" aria-label="Terra"></div></details>
+<details id="dk" open><summary>Contenuto<em id="nk" hidden></em><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary><div id="gk" role="group" aria-label="Contenuto"></div></details>
+<details id="dt"><summary>set_type<em id="nt" hidden></em><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary><div id="gt" role="group" aria-label="set_type"></div></details>
+<details id="dp"><summary>Periodo<em id="np" hidden></em><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary><div id="gp" role="group" aria-label="Periodo"></div></details>
+<div class="cut"><p id="hint"></p><button class="pill" id="cut"></button></div>
+</aside>
+
+<main class="main">
+<div class="head"><h1>Scegli i set da tenere</h1><button class="pill" id="imp">Importa CSV</button><input type="file" id="impf" accept=".csv,text/csv" hidden><button class="pill k" id="csv">Esporta CSV</button></div>
+<section class="kpi" aria-label="La tua selezione"><div><span>Set tenuti</span><b class="n" id="s1">0</b></div><div><span>Terre totali</span><b class="n" id="s2">0</b></div><div><span>Illustrazioni nuove</span><b class="n" id="s3">0</b></div><div><span>Ristampe</span><b class="n" id="s4">0</b></div><div><span>Altre versioni</span><b class="n" id="s5">0</b></div><div><span>Full Art</span><b class="n" id="s6">0</b></div><div class="y"><span>Quota di novità</span><b class="n" id="pct">0%</b></div></section>
+
+<section class="panel"><div class="ph"><div><h2>Terre tenute per periodo</h2><p>Solo i set che stai tenendo</p></div><div class="key" style="flex:none"><span><span class="col"><i class="a"></i></span>nuove</span><span><span class="col"><i></i></span>già viste</span></div></div><div class="per" id="chart"></div></section>
+
+<section class="panel"><div class="ph"><div><h2 id="cnt" role="status">Caricamento…</h2></div><select id="so" aria-label="Ordine"><option value="y">Dal più vecchio</option><option value="yd">Dal più recente</option><option value="a">Nome A–Z</option><option value="n">Più illustrazioni nuove</option><option value="t">Più terre</option></select><button class="pill" id="keep">Tieni questi</button><button class="pill" id="drop">Escludi questi</button></div>
+<div class="grid" id="grid"></div></section>
+</main></div>
+<div class="app" id="vb" hidden>
+<aside class="side" aria-label="Binder"><div class="logo"><i><svg class="i" viewBox="0 0 20 20"><path d="M4 3h12v14H4zM8 3v14M4 7h2M4 13h2"/></svg></i>I tuoi binder</div>
+<input id="bq" type="search" list="bl" placeholder="Trova un set" aria-label="Trova un set nei binder"><datalist id="bl"></datalist>
+<div id="bs" role="group" aria-label="Scegli il binder" style="margin-top:8px"></div><p class="note" id="bn"></p></aside>
+<main class="main">
+<div class="head"><h1>Binder builder</h1><button class="pill k" id="bcsv">Esporta disposizione</button></div>
+<section class="panel cfg"><div><h2>Il tuo binder</h2><p id="ci" role="status"></p></div>
+<fieldset><legend>Tasche per facciata</legend><div class="seg" id="ck"><button data-k="4">4</button><button data-k="9">9</button><button data-k="12">12</button></div></fieldset>
+<div><label for="ct">Pagine</label><div class="stp"><button id="cm" aria-label="Una pagina in meno">−</button><input id="ct" type="number" inputmode="numeric"><button id="cp" aria-label="Una pagina in più">+</button></div></div>
+<button class="pill" id="cr">Torna a 540 da 9</button></section>
+<section class="panel" id="cbig" hidden><div class="ph"><div><h2>Set troppo grandi per questo binder</h2><p id="cbt"></p></div></div></section>
+<section class="kpi six" aria-label="Stima di utilizzo"><div class="y"><span>Binder necessari</span><b class="n" id="b1">0</b></div><div class="cz"><span>Collezione<small id="b7c"></small></span><b class="n" id="b7">0</b></div><div><span>Facciate usate</span><b class="n" id="b2">0</b></div><div><span>Terre</span><b class="n" id="b3">0</b></div><div><span>Carte introduttive<small>una per set</small></span><b class="n" id="b4">0</b></div><div><span>Riempitivi<small>tasche di scorta</small></span><b class="n" id="b5">0</b></div><div><span>Tasche vuote alla fine<small>spazio per i set futuri</small></span><b class="n" id="b6">0</b></div></section>
+<section class="panel" id="bnone" hidden><div class="ph"><div><h2>Nessun set da sistemare</h2><p>Tieni almeno un set nella Selezione e i binder compaiono qui.</p></div></div></section>
+<div class="main" id="bok">
+<section class="panel"><div class="ph"><div><h2 id="mt"></h2><p><span id="mn"></span> facciate in ordine. Tocca una facciata per aprirla.</p></div></div><div class="map" id="map"></div></section>
+<section class="panel bp"><div class="ph"><div><h2 id="st" aria-live="polite"></h2></div><button class="pill" id="coll" aria-pressed="true">Collezione</button><button class="pill" id="pv">Indietro</button><button class="pill" id="nx">Avanti</button><button class="pill" id="rpg">Azzera pagina</button><button class="pill" id="rall">Azzera tutto</button></div><p class="dh">Trascina una carta per spostarla o scambiarla; su touch tienila premuta. Passa su Avanti/Indietro o sulla mappa per spostarla su un'altra pagina. Da tastiera: Invio per prenderla, frecce per scegliere la tasca, Invio per scambiare.</p><p class="dh" id="collhint" hidden>Segna con la spunta le carte che possiedi: diventano a colori, le mancanti restano in bianco e nero.</p><div class="book" id="book"></div>
+<div class="key2"><span><u style="background:var(--ink)"></u>introduttiva</span><span><u class="hat"></u>riempitivo</span><span><u style="box-shadow:none;border:1px dashed #a9a49c"></u>vuota</span></div></section>
+<section class="panel"><div class="ph"><div><h2 id="it"></h2></div></div><div class="idx" id="idx"></div></section>
+</div></main></div>
+<div id="toast" role="status" hidden><span></span><button class="pill" id="undo">Annulla</button></div>
+<div id="ask" role="alertdialog" aria-live="assertive" hidden><span></span><button class="pill" id="askno">Annulla</button><button class="pill" id="askyes">Conferma</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
