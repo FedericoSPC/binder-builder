@@ -10,7 +10,7 @@ const K={new:['Nuove',d=>d.nw,'M10 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'],rep:['Ristam
 const S={'':['Tutti i set','M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z'],1:['Tenuti','M4 10l4 4 8-9'],0:['Esclusi','M5 5l10 10M15 5L5 15']};
 const F={s:'',l:new Set(),k:new Set(),t:new Set(),p:new Set()};
 const inP=(d,i)=>{const y=+d.date.slice(0,4);return y>=P[i][1]&&y<=P[i][2]};
-let D=[],st={},vis=[],prev=null,tm;
+let D=[],st={},vis=[],prev=null,tm,ctMap={};
 const open=new Set();let pin=null;
 // Collezione: carte possedute (chiave = id Scryfall, o codice·numero), più la modalità on/off
 let own=new Set(),coll=true;
@@ -240,7 +240,7 @@ $('book').addEventListener('click',e=>{const o=e.target.closest('.own');if(o){e.
 // Al clic su una carta: scegli se aprirla su Scryfall o su CardTrader (ricerca per nome)
 const ctUrl=name=>'https://www.cardtrader.com/it-IT/games/magic/categories/magic-single-card/blueprints_search?blueprints_search[name_en_or_name_it_or_version_cont]='+encodeURIComponent(name);
 const cardLinks=a=>{const p=base[order[+a.dataset.g]];if(!p||p.k!='land')return;
-  $('lk').firstElementChild.textContent=`${L[p.v.n]} ${p.v.c} · ${p.d.set}`;$('lks').href=link(p.d,p.v);$('lkc').href=ctUrl(L[p.v.n]);openLk()};
+  $('lk').firstElementChild.textContent=`${L[p.v.n]} ${p.v.c} · ${p.d.set}`;$('lks').href=link(p.d,p.v);$('lkc').href=ctMap[p.v.id]?'https://www.cardtrader.com/it-IT/cards/'+ctMap[p.v.id]:ctUrl(L[p.v.n]);openLk()};
 const openLk=()=>{const d=$('lk'),pf=document.activeElement;d.hidden=false;
   const close=()=>{d.hidden=true;document.removeEventListener('keydown',k,true);if(pf&&pf.focus)pf.focus()};
   const k=e=>{if(e.key=='Escape'){e.preventDefault();close()}else if(e.key=='Tab'){e.preventDefault();const b=[$('lks'),$('lkc'),$('lkx')],i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+3)%3].focus()}else if(/^Arrow/.test(e.key)){e.preventDefault();e.stopPropagation()}};
@@ -289,6 +289,7 @@ $('csv').onclick=()=>saveCsv('selezione_terre_MTG.csv',[['Includi','Set','Codice
 
 (async()=>{
   try{D=await (await fetch('sets.json')).json()}catch(e){$('cnt').textContent='I set non si sono caricati. Ricarica la pagina.';return}
+  try{const r=await fetch('cardtrader.json');if(r.ok)ctMap=await r.json()}catch(e){}// mappa id Scryfall -> id CardTrader (facoltativa)
   try{st=JSON.parse(localStorage.getItem('mtg-sel'))||{}}catch(e){}
   D.forEach(d=>{by.set(d.code,d);d.v.forEach(v=>{if(v.a){const x=art.get(v.a)||[];if(!x.includes(d))x.push(d);art.set(v.a,x)}});const c=k=>d.v.filter(v=>v.k==k).length;d.nw=c('new');d.rp=c('reprint');d.vr=c('variant');d.fa=d.v.filter(v=>v.f).length;if(!(d.code in st))st[d.code]=true});
   all();route();
