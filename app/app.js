@@ -158,7 +158,7 @@ const remapOrder=(cidOld,ordOld,cidNew)=>{const sh={},idx={};cidOld.forEach((k,g
 const pocket=(p,n,g)=>{
   if(p.k=='intro')return `<div class="pk in" title="Tasca ${n}: introduttiva">${sym(p.d)}<b>${esc(p.d.set)}</b></div>`;
   if(p.k=='land'){const key=ckey(p.d,p.v),has=own.has(key);
-    return `<a class="pk drg c${p.v.n>5?p.v.n-6:p.v.n}${coll&&!has?' miss':''}" draggable="false" data-g="${g}" target="_blank" rel="noopener" href="${link(p.d,p.v)}" aria-label="Tasca ${n}: ${L[p.v.n]} ${esc(p.v.c)}${coll?has?', posseduta':', mancante':''}. Invio per spostarla, clic per aprirla su Scryfall" title="Tasca ${n}: ${L[p.v.n]} ${esc(p.v.c)}">${img(p.v)?`<img class="art" draggable="false" loading="lazy" src="${img(p.v)}" alt="" onerror="this.remove()">`:''}<b>${esc(p.v.c)}</b>${mark(p.v.n)}${sym(p.d)}${coll?`<button class="own${has?' has':''}" data-k="${esc(key)}" aria-pressed="${has}" aria-label="${has?'Posseduta':'Mancante'}: ${L[p.v.n]} ${esc(p.v.c)}, segna o togli" title="${has?'Ce l’hai — togli dalla collezione':'Ti manca — segna come posseduta'}">${ic('M4 10l3.5 3.5L16 5')}</button>`:''}</a>`;}
+    return `<a class="pk drg c${p.v.n>5?p.v.n-6:p.v.n}${coll&&!has?' miss':''}" draggable="false" data-g="${g}" target="_blank" rel="noopener" href="${link(p.d,p.v)}" aria-label="Tasca ${n}: ${L[p.v.n]} ${esc(p.v.c)}${coll?has?', posseduta':', mancante':''}. Invio per spostarla, clic per aprirla su Scryfall o CardTrader" title="Tasca ${n}: ${L[p.v.n]} ${esc(p.v.c)}">${img(p.v)?`<img class="art" draggable="false" loading="lazy" src="${img(p.v)}" alt="" onerror="this.remove()">`:''}<b>${esc(p.v.c)}</b>${mark(p.v.n)}${sym(p.d)}${coll?`<button class="own${has?' has':''}" data-k="${esc(key)}" aria-pressed="${has}" aria-label="${has?'Posseduta':'Mancante'}: ${L[p.v.n]} ${esc(p.v.c)}, segna o togli" title="${has?'Ce l’hai — togli dalla collezione':'Ti manca — segna come posseduta'}">${ic('M4 10l3.5 3.5L16 5')}</button>`:''}</a>`;}
   if(p.k=='fill')return `<div class="pk fi hat" data-g="${g}" tabindex="-1" role="button" aria-label="Tasca ${n}: riempitivo" title="Tasca ${n}: riempitivo"></div>`;
   return `<div class="pk vu" data-g="${g}" tabindex="-1" role="button" aria-label="Tasca ${n}: vuota" title="Tasca ${n}: vuota"></div>`;};
 const face=i=>{const b=B[bi],f=b.f[i];if(!f)return '<div class="face no" aria-hidden="true"><span>Binder '+(bi+1)+'</span></div>';
@@ -235,7 +235,16 @@ $('book').addEventListener('click',e=>{if(justDragged){justDragged=false;e.preve
 $('book').addEventListener('dragstart',e=>e.preventDefault());// mai avviare un drag nativo: userebbe gli eventi pointer
 // Collezione: la spunta su una carta la segna come posseduta (a colori) o mancante (bianco e nero)
 const toggleOwn=o=>{const k=o.dataset.k,has=!own.has(k);has?own.add(k):own.delete(k);saveOwn();const pk=o.closest('.pk');if(pk)pk.classList.toggle('miss',coll&&!has);o.classList.toggle('has',has);o.setAttribute('aria-pressed',has);o.title=has?'Ce l’hai — togli dalla collezione':'Ti manca — segna come posseduta';ownStats()};
-$('book').addEventListener('click',e=>{const o=e.target.closest('.own');if(o){e.preventDefault();e.stopPropagation();toggleOwn(o)}});
+$('book').addEventListener('click',e=>{const o=e.target.closest('.own');if(o){e.preventDefault();e.stopPropagation();toggleOwn(o);return}
+  const a=e.target.closest('.pk.drg[data-g]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();cardLinks(a)}});
+// Al clic su una carta: scegli se aprirla su Scryfall o su CardTrader (ricerca per nome)
+const ctUrl=name=>'https://www.cardtrader.com/it-IT/games/magic/categories/magic-single-card/blueprints_search?blueprints_search[name_en_or_name_it_or_version_cont]='+encodeURIComponent(name);
+const cardLinks=a=>{const p=base[order[+a.dataset.g]];if(!p||p.k!='land')return;
+  $('lk').firstElementChild.textContent=`${L[p.v.n]} ${p.v.c} · ${p.d.set}`;$('lks').href=link(p.d,p.v);$('lkc').href=ctUrl(L[p.v.n]);openLk()};
+const openLk=()=>{const d=$('lk'),pf=document.activeElement;d.hidden=false;
+  const close=()=>{d.hidden=true;document.removeEventListener('keydown',k,true);if(pf&&pf.focus)pf.focus()};
+  const k=e=>{if(e.key=='Escape'){e.preventDefault();close()}else if(e.key=='Tab'){e.preventDefault();const b=[$('lks'),$('lkc'),$('lkx')],i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+3)%3].focus()}else if(/^Arrow/.test(e.key)){e.preventDefault();e.stopPropagation()}};
+  document.addEventListener('keydown',k,true);$('lkx').onclick=close;$('lks').onclick=close;$('lkc').onclick=close;$('lks').focus()};
 $('coll').onclick=()=>{coll=!coll;try{localStorage.setItem('mtg-coll-on',coll?'1':'0')}catch(e){}$('coll').setAttribute('aria-pressed',coll);spread();ownStats()};
 // Riordino da tastiera: Invio prende una carta, le frecce scelgono la tasca, Invio scambia, Esc annulla
 $('book').addEventListener('keydown',e=>{if(e.target.closest('.own'))return;const pk=e.target.closest&&e.target.closest('.pk[data-g]');if(!pk)return;
