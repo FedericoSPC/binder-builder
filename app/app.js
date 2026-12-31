@@ -150,7 +150,11 @@ const dirty=()=>order.some((v,i)=>v!=i);
 const curSlots=()=>{const b=B[bi];return [2*sp-1,2*sp].filter(i=>i>=0&&i<N&&b.f[i]).flatMap(i=>b.f[i].p.map(p=>p.g))};
 const resetAll=()=>{const p=order.slice();order=base.map((_,g)=>g);saveOrder();spread();toast('Disposizione azzerata',()=>{order=p;saveOrder();spread()})};
 const resetPage=()=>{const p=order.slice();curSlots().forEach(g=>{if(order[g]!=g){const h=order.indexOf(g);[order[g],order[h]]=[order[h],order[g]]}});saveOrder();spread();toast('Pagina azzerata',()=>{order=p;saveOrder();spread()})};
-const confirmAsk=(m,fn)=>{const d=$('ask'),pf=document.activeElement;d.firstElementChild.textContent=m;d.hidden=false;const close=()=>{d.hidden=true;document.removeEventListener('keydown',ok,true);if(pf&&pf.focus)pf.focus()};const ok=e=>{if(e.key=='Escape'){e.preventDefault();close()}else if(e.key=='Tab'){e.preventDefault();const b=[$('askno'),$('askyes')],i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+2)%2].focus()}};document.addEventListener('keydown',ok,true);$('askyes').onclick=()=>{close();fn()};$('askno').onclick=close;$('askno').focus()};
+const confirmAsk=(m,fn,noFn)=>{const d=$('ask'),pf=document.activeElement;d.firstElementChild.textContent=m;d.hidden=false;const done=cb=>{d.hidden=true;document.removeEventListener('keydown',ok,true);if(pf&&pf.focus)pf.focus();if(cb)cb()};const ok=e=>{if(e.key=='Escape'){e.preventDefault();done(noFn)}else if(e.key=='Tab'){e.preventDefault();const b=[$('askno'),$('askyes')],i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+2)%2].focus()}};document.addEventListener('keydown',ok,true);$('askyes').onclick=()=>done(fn);$('askno').onclick=()=>done(noFn);$('askno').focus()};
+// id stabile del contenuto di una tasca: carte e introduttive sono uniche, i riempitivi/vuoti sono numerati nel loro contesto
+const contentIds=()=>{const id=[];let per={},blk={};B.forEach((b,bi)=>{blk[bi]=0;b.f.forEach(f=>f.p.forEach(p=>{let k;if(p.k=='land')k='c'+p.d.code+'/'+p.v.c;else if(p.k=='intro')k='i'+p.d.code;else if(p.d){per[p.d.code]=(per[p.d.code]||0)+1;k='f'+p.d.code+'#'+per[p.d.code]}else k='b'+bi+'#'+(blk[bi]++);id.push(k)}))});return id};
+// rimappa la disposizione manuale sul nuovo piano usando l'identità delle carte; null se non è conservabile
+const remapOrder=(cidOld,ordOld,cidNew)=>{const sh={},idx={};cidOld.forEach((k,g)=>sh[k]=cidOld[ordOld[g]]);cidNew.forEach((k,i)=>idx[k]=i);const on=cidNew.map(H=>{const S=(H in sh)?sh[H]:H;return idx[S]});return(on.every(v=>v!=null)&&new Set(on).size===on.length)?on:null};
 const pocket=(p,n,g)=>{
   if(p.k=='intro')return `<div class="pk in" title="Tasca ${n}: introduttiva">${sym(p.d)}<b>${esc(p.d.set)}</b></div>`;
   if(p.k=='land'){const key=ckey(p.d,p.v),has=own.has(key);
@@ -197,7 +201,15 @@ const build=()=>{
 const open2=(i,sc)=>{sp=Math.ceil(i/2);spread();if(sc)$('book').scrollIntoView({block:'center'})};
 $('bs').onclick=e=>{const b=e.target.closest('button');if(b){bi=+b.dataset.i;binder();open2(firstSet(B[bi]))}};
 $('map').onclick=e=>{const b=e.target.closest('button');if(b)open2(+b.dataset.i)};
-$('idx').onclick=e=>{const fb=e.target.closest('.fadd,.fsub');if(fb){const c=fb.dataset.code,n=(EX[c]||0)+(fb.classList.contains('fadd')?1:-1);if(n>0)EX[c]=n;else delete EX[c];saveEx();build();return}const b=e.target.closest('.ixj');if(b)open2(+b.dataset.i,true)};
+$('idx').onclick=e=>{const fb=e.target.closest('.fadd,.fsub');if(fb){
+  const c=fb.dataset.code,oldEX=EX[c]||0,n=oldEX+(fb.classList.contains('fadd')?1:-1);
+  const cidOld=contentIds(),ordOld=order.slice(),hadManual=ordOld.some((v,i)=>v!=i);
+  if(n>0)EX[c]=n;else delete EX[c];saveEx();build();
+  if(hadManual){const on=remapOrder(cidOld,ordOld,contentIds());
+    if(on){order=on;saveOrder();spread()}
+    else confirmAsk('Cambiando le facciate di questo set non riesco a conservare la disposizione manuale delle carte (cambierebbe la struttura dei binder). Procedo azzerando la disposizione?',saveOrder,()=>{if(oldEX>0)EX[c]=oldEX;else delete EX[c];saveEx();build()});}
+  return}
+  const b=e.target.closest('.ixj');if(b)open2(+b.dataset.i,true)};
 const step=n=>{sp+=n;if(sp<0){if(bi){bi--;sp=N/2;binder()}else sp=0}else if(sp>N/2){if(bi<B.length-1){bi++;sp=0;binder()}else sp=N/2}spread()};
 $('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 $('rall').onclick=()=>confirmAsk('Vuoi azzerare tutta la disposizione manuale delle carte?',resetAll);
