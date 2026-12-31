@@ -16,6 +16,20 @@ Poi apri http://localhost:8000 (aprire `index.html` con un doppio clic non funzi
 
 Le scelte restano nel browser (`localStorage`); "Esporta / Importa CSV" le sposta tra browser o dispositivi.
 
+## Rigenerare i dati
+
+`app/sets.json` è generato dai dati di Scryfall; non va modificato a mano. Il censimento completo delle terre base è in `data/terre-base.jsonl.gz` (estratto dai bulk di Scryfall). Per ricostruire il JSON dell'app e verificarlo:
+
+```bash
+python3 scripts/build_sets.py && python3 scripts/controlla.py
+```
+
+Per ripartire dai bulk di Scryfall (`default-cards` e `all-cards`):
+
+```bash
+python3 scripts/estrai_terre.py default-cards.jsonl.gz all-cards.jsonl.gz
+```
+
 ## Crediti
 
 - Simboli dei set: font [Keyrune](https://keyrune.andrewgioia.com/) di Andrew Gioia.
